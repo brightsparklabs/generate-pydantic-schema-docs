@@ -2,7 +2,7 @@
 name = "generate-pydantic-schema-docs"
 version = "0.1.0"
 description = "Add your description here"
-readme = "README.md"
+readme = { file = "README.adoc", content-type = "text/plain" }
 authors = [{name = "brightSPARK Labs", email = "enquire@brightsparklabs.com"}]
 requires-python = ">=3.12"
 dependencies = [
