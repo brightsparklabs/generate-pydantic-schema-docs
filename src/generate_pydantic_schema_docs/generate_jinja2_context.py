@@ -10,14 +10,14 @@ www.brightsparklabs.com
 # IMPORT
 # ------------------------------------------------------------------------------
 
-from typing import Any, Dict
+from typing import Any
 
 # ------------------------------------------------------------------------------
 # PUBLIC FUNCTIONS
 # ------------------------------------------------------------------------------
 
 
-def generate_jinja2_context(json_schemas: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+def generate_jinja2_context(json_schemas: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """Convert the json schemas to a jinja2 context.
 
     Args:
@@ -27,11 +27,11 @@ def generate_jinja2_context(json_schemas: Dict[str, Dict[str, Any]]) -> Dict[str
         The context for the jinja2 template.
     """
 
-    contexts = {}
+    contexts: dict[str, Any] = {}
 
     for model_name, json_schema in json_schemas.items():
         required = set(json_schema.get("required", []))
-        fields = []
+        fields: list[dict[str, Any]] = []
 
         for field_name, prop in json_schema.get("properties", {}).items():
             fields.append(

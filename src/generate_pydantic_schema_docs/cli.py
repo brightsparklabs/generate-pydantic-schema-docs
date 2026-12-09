@@ -12,7 +12,8 @@ www.brightsparklabs.com
 
 from pathlib import Path
 
-from typing import Annotated
+from typing import Annotated, Any
+from pydantic import BaseModel
 import typer
 
 from generate_pydantic_schema_docs.find_models import find_models
@@ -45,15 +46,15 @@ def generate_pydantic_schema_docs(
     output.mkdir(parents=True, exist_ok=True)
 
     # Find models in the python module.
-    models = find_models(module_path)
+    models: list[type[BaseModel]] = find_models(module_path)
     typer.echo(f"Found models: {models}")
 
     # Generate the JSON schemas.
-    json_schema = generate_json_schema(models)
+    json_schema: dict[str, dict[str, Any]] = generate_json_schema(models)
     typer.echo(f"Generated JSON Schemas: {json_schema}")
 
     # Generate the context for the jinja2.
-    jinja2_context = generate_jinja2_context(json_schema)
+    jinja2_context: dict[str, dict[str, Any]] = generate_jinja2_context(json_schema)
     typer.echo(f"Jinja2 context: {jinja2_context}")
 
     # Render the templates with the context.

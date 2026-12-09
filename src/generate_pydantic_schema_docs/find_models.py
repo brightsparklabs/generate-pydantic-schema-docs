@@ -15,7 +15,6 @@ import inspect
 from pathlib import Path
 import sys
 from types import ModuleType
-from typing import List
 
 from pydantic import BaseModel
 
@@ -55,25 +54,25 @@ def _discover_modules(module_path: Path) -> list[ModuleType]:
     Returns:
         The modules which were imported.
     """
-    module_name = module_path.name
+    module_name: str = module_path.name
     # Try to import the module.
     try:
-        module = _import_package(module_path)
+        module: ModuleType = _import_package(module_path)
     except ImportError as e:
         raise ModelDiscoveryError(f"Could not import module '{module_name}': {e}") from e
 
-    modules = [module]
+    modules: list[ModuleType] = [module]
 
-    module_import_errors = []
+    module_import_errors: list[str] = []
 
     # Discover submodules if this is a package.
     for file_path in module_path.rglob("*.py"):
-        relative_path = file_path.relative_to(module_path)
+        relative_path: Path = file_path.relative_to(module_path)
 
         if "test" in str(relative_path).lower():
             continue
 
-        parts = relative_path.with_suffix("").parts
+        parts: tuple[str, ...] = relative_path.with_suffix("").parts
 
         if parts[-1] == "__init__":
             parts = parts[:-1]
@@ -81,7 +80,7 @@ def _discover_modules(module_path: Path) -> list[ModuleType]:
         if len(parts) == 0 or parts is None:
             continue
 
-        submodule_name = f"{module_name}.{'.'.join(parts)}"
+        submodule_name: str = f"{module_name}.{'.'.join(parts)}"
 
         try:
             submodule = importlib.import_module(submodule_name)
@@ -95,7 +94,7 @@ def _discover_modules(module_path: Path) -> list[ModuleType]:
     return modules
 
 
-def _discover_models(modules: list[ModuleType]) -> List[type[object]]:
+def _discover_models(modules: list[ModuleType]) -> list[type[BaseModel]]:
     """Find all the pydantic models in a list of python modules.
 
     Args:
@@ -107,7 +106,7 @@ def _discover_models(modules: list[ModuleType]) -> List[type[object]]:
     Returns:
         The list of pydantic models found.
     """
-    models = []
+    models: list[type[BaseModel]] = []
     # Find all the pydantic models.
     for current_module in modules:
         for _, obj in inspect.getmembers(current_module, inspect.isclass):
@@ -138,8 +137,6 @@ def find_models(
         The list of pydantic models found.
     """
 
-    modules = _discover_modules(module_path)
+    modules: list[ModuleType] = _discover_modules(module_path)
 
-    models = _discover_models(modules)
-
-    return models
+    return _discover_models(modules)

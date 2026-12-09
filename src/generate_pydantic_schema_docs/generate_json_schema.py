@@ -10,9 +10,10 @@ www.brightsparklabs.com
 # IMPORT
 # ------------------------------------------------------------------------------
 
-from typing import Any, Dict, List
+from typing import Any
 
 from pydantic import BaseModel
+from pydantic.json_schema import JsonSchemaMode
 
 from generate_pydantic_schema_docs.exceptions import SchemaGenerationError
 
@@ -22,8 +23,8 @@ from generate_pydantic_schema_docs.exceptions import SchemaGenerationError
 
 
 def generate_json_schema(
-    models: List[type[BaseModel]], mode: str = "validation"
-) -> Dict[str, Dict[str, Any]]:
+    models: list[type[BaseModel]], mode: JsonSchemaMode = "validation"
+) -> dict[str, dict[str, Any]]:
     """Generate JSON schemas from the pydantic models.
     Save the JSON schemas to a temporary folder.
 
@@ -35,7 +36,7 @@ def generate_json_schema(
     if models is None or models == []:
         return {}
 
-    json_schemas = {}
+    json_schemas: dict[str, dict[str, Any]] = {}
 
     try:
         for model in models:
