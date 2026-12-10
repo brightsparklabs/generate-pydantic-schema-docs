@@ -5,7 +5,8 @@
         {%- endfor %}
     {%- else %}
         {% if field['$ref'] -%}
-            `{{ field['$ref'] }}`
+            {% set ref = field['$ref'] | replace("#/$defs/", "") -%}
+            xref:{{ ref | lower }}.adoc[`{{ ref }}`]
         {%- else -%}
             `{{ field.type }}`{% if field.format %}(`{{field.format}}`){% endif %}
             {% if field.item_dict -%}
@@ -14,7 +15,7 @@
                 {%- else -%}
                     [{{ field.item_dict }}]
                 {%- endif%}
-                {% if field.min_items %} (Minimum length: {{field.minItems}}) {% endif%}
+                {% if field.minItems %} (Minimum length: {{field.minItems}}) {% endif%}
             {% endif%}
         {% endif %}
     {% endif %}
@@ -31,8 +32,17 @@
 {% for field in fields %}
 `{{ field.name }}` ({{ type_info(field) }})
 {%- if not field.required %}, Optional{% endif %}::
-{{ field.description }}{% if field.constraints %}
+{% if field.description %}{{ field.description }}{%endif%}{% if field.constraints %}
+
 +
-Constraints: {{ field.constraints }}{% endif %}
+Constraints: {{ field.constraints }} {% endif %}{% if field.examples %}
+
++
+.Examples
+{%for example in field.examples -%}
+    * `{{ example }}`
+{% endfor%}
+
+{% endif %}
 
 {% endfor %}
