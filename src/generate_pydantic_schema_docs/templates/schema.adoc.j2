@@ -1,6 +1,6 @@
 {% macro type_info(field) -%}
-    {%- if field.anyOf -%}
-        {% for type in field.anyOf -%}
+    {%- set union = field.anyOf or field.oneOf %}{% if union -%}
+        {% for type in union -%}
             {{- type_info(type) -}}{{ " | " if not loop.last -}}
         {%- endfor %}
     {%- else %}
@@ -8,7 +8,9 @@
             {% set ref = field['$ref'] | replace("#/$defs/", "") -%}
             xref:{{ ref | lower }}.adoc[`{{ ref }}`]
         {%- else -%}
-            `{{ field.type }}`{% if field.format %}(`{{field.format}}`){% endif %}
+            `{{ field.type | replace("null", "None") }}`
+            {%- if field.format %}(`{{field.format}}`){% endif %}
+            {%- if field.const %}(`{{field.const}}`){% endif %}
             {% if field.item_dict -%}
                 {% if field.item_dict is iterable -%}
                     [{{- type_info(field.item_dict) -}}]
@@ -31,7 +33,8 @@
 
 {% for field in fields %}
 `{{ field.name }}` ({{ type_info(field) }})
-{%- if not field.required %}, Optional{% endif %}::
+{%- if not field.required %}, Optional{% endif %}
+{% if 'default' in field %}, Default = `{{ field.default }}`{% endif %}::
 {% if field.description %}{{ field.description }}{%endif%}{% if field.constraints %}
 
 +
