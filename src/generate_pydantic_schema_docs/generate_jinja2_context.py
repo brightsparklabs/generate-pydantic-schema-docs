@@ -39,6 +39,14 @@ def generate_jinja2_context(json_schemas: dict[str, dict[str, Any]]) -> dict[str
                     "name": field_name,
                     "required": field_name in required,
                     "description": prop.get("description", ""),
+                    "type": prop.get("type"), # Built-in python type (e.g. str).
+                    "format": prop.get("format"), # Imported type (e.g. datetime). 
+                    "$ref": prop.get("$ref"), # Reference to another pydantic model (e.g. #/$def/MyModel). Replaces type and format.
+                    "anyOf": prop.get("anyOf"), # List of types when multiple types are allowed (e.g. str | None). Contains the type ,format and ref.
+                    "item_dict": prop.get("items"), # Sub-types of collections (e.g. the str part of list[str]).
+                    "minItems": prop.get("minItems"),
+                    "constraints": prop.get("constraints"),
+                    "examples": prop.get("examples"),
                 }
             )
 

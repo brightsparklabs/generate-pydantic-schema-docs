@@ -1,3 +1,25 @@
+{% macro type_info(field) -%}
+    {%- if field.anyOf -%}
+        {% for type in field.anyOf -%}
+            {{- type_info(type) -}}{{ " | " if not loop.last -}}
+        {%- endfor %}
+    {%- else %}
+        {% if field['$ref'] -%}
+            `{{ field['$ref'] }}`
+        {%- else -%}
+            `{{ field.type }}`{% if field.format %}(`{{field.format}}`){% endif %}
+            {% if field.item_dict -%}
+                {% if field.item_dict is iterable -%}
+                    [{{- type_info(field.item_dict) -}}]
+                {%- else -%}
+                    [{{ field.item_dict }}]
+                {%- endif%}
+                {% if field.min_items %} (Minimum length: {{field.minItems}}) {% endif%}
+            {% endif%}
+        {% endif %}
+    {% endif %}
+{%- endmacro %}
+
 = {{ title }}
 
 {% if description %}
@@ -7,7 +29,8 @@
 == Fields
 
 {% for field in fields %}
-`{{ field.name }}` (`{{ field.type }}`{% if field.optional %}, Optional{% endif %})::
+`{{ field.name }}` ({{ type_info(field) }})
+{%- if not field.required %}, Optional{% endif %}::
 {{ field.description }}{% if field.constraints %}
 +
 Constraints: {{ field.constraints }}{% endif %}
