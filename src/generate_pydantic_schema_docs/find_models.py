@@ -14,7 +14,9 @@ import importlib
 import inspect
 from pathlib import Path
 import sys
+import tomllib
 from types import ModuleType
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -39,6 +41,26 @@ def _import_package(module_path: Path) -> ModuleType:
         return importlib.import_module(module_path.name)
     finally:
         sys.path.insert(0, str(module_path.parent.absolute()))
+
+def _filter_module(file_path: Path, module_path: Path):
+    config: dict[str, Any] = {}
+    try:
+        with open(module_path.parent / 'pyproject.toml', "rb") as config_file:
+            tools: dict[str, Any] = tomllib.load(config_file).get("tool", {})
+            config = tools.get("generate-pydantic-schema-docs", {})
+    except FileNotFoundError:
+        pass
+
+    inclusions: list[str] = config.get("inclusions", [])
+    exclusions: list[str] = config.get("exclusions", ['test'])
+
+    if len(inclusions) > 0 and not any((substring).lower() in str(file_path).lower() for substring in inclusions):
+        return False
+    
+    if any((substring).lower() in str(file_path).lower() for substring in exclusions):
+        return False
+
+    return True
 
 
 def _discover_modules(module_path: Path) -> list[ModuleType]:
@@ -69,7 +91,7 @@ def _discover_modules(module_path: Path) -> list[ModuleType]:
     for file_path in module_path.rglob("*.py"):
         relative_path: Path = file_path.relative_to(module_path)
 
-        if "test" in str(relative_path).lower():
+        if not _filter_module(relative_path, module_path):
             continue
 
         parts: tuple[str, ...] = relative_path.with_suffix("").parts
