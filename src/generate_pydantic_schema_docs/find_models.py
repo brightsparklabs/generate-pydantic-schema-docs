@@ -54,10 +54,10 @@ def _filter_module(file_path: Path, module_path: Path):
     inclusions: list[str] = config.get("inclusions", [])
     exclusions: list[str] = config.get("exclusions", ['test'])
 
-    if len(inclusions) > 0 and not any((substring).lower() in str(file_path).lower() for substring in inclusions):
+    if len(inclusions) > 0 and not any(substring.lower() in str(file_path).lower() for substring in inclusions):
         return False
     
-    if any((substring).lower() in str(file_path).lower() for substring in exclusions):
+    if any(substring.lower() in str(file_path).lower() for substring in exclusions):
         return False
 
     return True
@@ -110,7 +110,7 @@ def _discover_modules(module_path: Path) -> list[ModuleType]:
         except ImportError:
             module_import_errors.append(submodule_name)
 
-    if module_import_errors != []:
+    if module_import_errors:
         raise RuntimeError(f"Could not import the following submodules: {module_import_errors}")
 
     return modules
