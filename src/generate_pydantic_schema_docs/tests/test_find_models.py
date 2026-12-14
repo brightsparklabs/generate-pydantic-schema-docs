@@ -1,5 +1,5 @@
 """
-Tests for find_models method and helpers.
+Tests for find_models methods and helpers.
 ________________________________________________________________________________
 
 Created by brightSPARK Labs
@@ -109,7 +109,7 @@ def test_discover_models(monkeypatch):
         "desc": None
     })
     sample_model.__module__ = module.__name__
-    setattr(module, sample_model.__name__, sample_model)
+    monkeypatch.setattr(module, sample_model.__name__, sample_model, raising=False)
 
     models = _discover_models([module])
     assert models == [sample_model]
