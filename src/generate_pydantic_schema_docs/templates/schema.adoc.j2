@@ -4,20 +4,20 @@
             {{- type_info(type) -}}{{ " | " if not loop.last -}}
         {%- endfor %}
     {%- else %}
-        {% if field['$ref'] -%}
+        {% if '$ref' in field -%}
             {% set ref = field['$ref'] | replace("#/$defs/", "") -%}
             xref:{{ ref | lower }}.adoc[`{{ ref }}`]
         {%- else -%}
             `{{ field.type | replace("null", "None") }}`
-            {%- if field.format %}(`{{field.format}}`){% endif %}
-            {%- if field.const %}(`'{{field.const}}'`){% endif %}
-            {% if field['items'] -%}
+            {%- if 'format' in field %}(`{{field.format}}`){% endif %}
+            {%- if 'const' in field %}(`'{{field.const}}'`){% endif %}
+            {% if 'items' in field -%}
                 {% if field['items'] is iterable -%}
                     [{{- type_info(field['items']) -}}]
                 {%- else -%}
                     [{{ field['items'] }}]
                 {%- endif%}
-                {% if field.minItems %} (Minimum length: {{field.minItems}}) {% endif%}
+                {% if 'minItems' in field %} (Minimum length: {{field.minItems}}) {% endif%}
             {% endif%}
         {% endif %}
     {% endif %}
@@ -33,12 +33,12 @@
 
 {% for field in fields %}
 `{{ field.name }}` ({{ type_info(field) }})
-{%- if not field.required %}, Optional{% endif %}
+{%- if not 'required' in field %}, Optional{% endif %}
 {% if 'default' in field %}, Default = `{{ field.default }}`{% endif %}::
-{% if field.description %}{{ field.description }}{%endif%}{% if field.constraints %}
+{% if field.description %}{{ field.description }}{%endif%}{% if 'constraints' in field %}
 
 +
-Constraints: {{ field.constraints }} {% endif %}{% if field.examples %}
+Constraints: {{ field.constraints }} {% endif %}{% if 'examples' in field %}
 
 +
 .Examples

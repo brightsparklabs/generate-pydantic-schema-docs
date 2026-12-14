@@ -75,7 +75,16 @@ def _get_model(model_name: str, json_schema: dict[str, Any]):
                 **get_prop_if_exists("anyOf", prop), # List of union types (e.g. str | None).
                 **get_prop_if_exists("oneOf", prop), # List of union types with discriminators.
                 **get_prop_if_exists("items", prop), # Subtypes of collections (e.g. the str part of list[str]).
+                **get_prop_if_exists("prefixItems", prop), # Subtypes of tuples with unique types (e.g. tuple[str, int]).
+                **get_prop_if_exists("additionalProperties", prop), # Subtypes of dicts (e.g. the int part of dict[str, int]).
                 **get_prop_if_exists("minItems", prop),
+                **get_prop_if_exists("maxItems", prop),
+                **get_prop_if_exists("minLength", prop),
+                **get_prop_if_exists("maxLength", prop),
+                **get_prop_if_exists("decimal_places", prop),
+                **get_prop_if_exists("deprecated", prop),
+                **get_prop_if_exists("max_digits", prop),
+                **get_prop_if_exists("multiple_of", prop),
                 **get_prop_if_exists("constraints", prop),
                 **get_prop_if_exists("examples", prop),
                 **get_prop_if_exists("default", prop), # Default field value.

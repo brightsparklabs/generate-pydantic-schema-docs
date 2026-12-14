@@ -26,6 +26,8 @@ from generate_pydantic_schema_docs.tests.conftest import (
     SampleModel,
     SelfReferenceModel,
     SELF_REFERENCE_MODEL_JSON,
+    AllTypeModel,
+    ALL_TYPE_MODEL_JSON,
 )
 
 # ------------------------------------------------------------------------------
@@ -62,6 +64,11 @@ def test_generate_json_schema_discriminator():
 def test_generate_json_schema_self_reference():
     json = generate_json_schema([SelfReferenceModel])
     assert json == SELF_REFERENCE_MODEL_JSON
+
+
+def test_generate_json_schema_all_types():
+    json = generate_json_schema([AllTypeModel])
+    assert json == ALL_TYPE_MODEL_JSON
 
 
 def test_generate_json_schema_empty():

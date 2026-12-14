@@ -12,6 +12,12 @@ www.brightsparklabs.com
 
 
 from datetime import datetime
+from enum import Enum
+from ipaddress import IPv4Address
+from pathlib import Path
+from typing import Literal, Any
+from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, Field
 
 # ------------------------------------------------------------------------------
@@ -90,6 +96,91 @@ SELF_REFERENCE_MODEL_JSON = {
     }
 }
 """JSON representation of the SelfReferenceModel."""
+
+ALL_TYPE_MODEL_JSON = {
+    'AllTypeModel': {
+        '$defs': {
+            'EnumType': {
+                'enum': [[1],2],
+                'title': 'EnumType',
+            },
+            **SAMPLE_MODEL_JSON,
+        },
+        'properties': {
+            'basic': {
+                'anyOf': [
+                    {'type': 'string'},
+                    {'type': 'integer'},
+                    {
+                        'items': {'type': 'string'},
+                        'type': 'array',
+                    },
+                    {
+                        'additionalProperties': {
+                            'maxItems': 2,
+                            'minItems': 2,
+                            'prefixItems': [
+                                {'type': 'string'},
+                                {},
+                            ],
+                            'type': 'array',
+                        },
+                        'type': 'object',
+                    },
+                    {
+                        'items': {'type': 'string'},
+                        'type': 'array',
+                        'uniqueItems': True,
+                    },
+                    {'type': 'boolean'},
+                    {
+                        'format': 'binary',
+                        'type': 'string',
+                    },
+                    {'type': 'null'},
+                ],
+                'title': 'Basic',
+            },
+            'other': {
+                'anyOf': [
+                    {'format': 'ipv4', 'type': 'string'},
+                    {'format': 'uuid', 'type': 'string'},
+                    {'const': 'literal', 'type': 'string'},
+                    {'format': 'path', 'type': 'string'},
+                ],
+                'title': 'Other',
+            },
+            'reference': {
+                'anyOf': [
+                    {'$ref': '#/$defs/EnumType'},
+                    {'$ref': '#/$defs/SampleModel'},
+                ],
+                'title': 'Reference',
+            },
+            'validation_alias': {
+                'anyOf': [
+                    {'type': 'string'},
+                    {'type': 'integer'},
+                ],
+                'decimal_places': 97,
+                'deprecated': True,
+                'maxLength': 98,
+                'max_digits': 99,
+                'multiple_of': 2,
+                'title': 'Validation Alias',
+            },
+        },
+        'required': [
+            'basic',
+            'other',
+            'reference',
+            'validation_alias',
+        ],
+        'title': 'AllTypeModel',
+        'type': 'object',
+    },
+}
+"""JSON representation of the AllTypeModel."""
 
 SAMPLE_MODEL_CONTEXT = {
     'SampleModel': {
@@ -170,6 +261,119 @@ SELF_REFERENCE_MODEL_CONTEXT = {
 }
 """Expected jinja2 context generation from the SelfReferenceModel JSON."""
 
+ALL_TYPE_MODEL_CONTEXT = {
+    'AllTypeModel': {
+        'title': 'AllTypeModel',
+        'description': '',
+        'fields': [
+            {
+                'name': 'basic',
+                'required': True,
+                'description': None,
+                'type': None,
+                'anyOf': [
+                    {
+                        'type': 'string',
+                    },
+                    {
+                        'type': 'integer',
+                    },
+                    {
+                        'items': {
+                            'type': 'string',
+                        },
+                        'type': 'array',
+                    },
+                    {
+                        'additionalProperties': {
+                            'maxItems': 2,
+                            'minItems': 2,
+                            'prefixItems': [
+                                {
+                                    'type': 'string',
+                                },
+                                {},
+                            ],
+                            'type': 'array',
+                        },
+                        'type': 'object',
+                    },
+                    {
+                        'items': {
+                            'type': 'string',
+                        },
+                        'type': 'array',
+                        'uniqueItems': True,
+                    },
+                    {
+                        'type': 'boolean',
+                    },
+                    {
+                        'format': 'binary',
+                        'type': 'string',
+                    },
+                    {
+                        'type': 'null',
+                    },
+                ],
+            },
+            {
+                'name': 'other',
+                'required': True,
+                'description': None,
+                'type': None,
+                'anyOf': [
+                    {
+                        'format': 'ipv4',
+                        'type': 'string',
+                    },
+                    {
+                        'format': 'uuid',
+                        'type': 'string',
+                    },
+                    {
+                        'const': 'literal',
+                        'type': 'string',
+                    },
+                    {
+                        'format': 'path',
+                        'type': 'string',
+                    },
+                ],
+            },
+            {
+                'name': 'reference',
+                'required': True,
+                'description': None,
+                'type': None,
+                'anyOf': [
+                    {
+                        '$ref': '#/$defs/EnumType',
+                    },
+                    {
+                        '$ref': '#/$defs/SampleModel',
+                    },
+                ],
+            },
+            {
+                'name': 'validation_alias',
+                'required': True,
+                'description': None,
+                'type': None,
+                'anyOf': [
+                    {
+                        'type': 'string',
+                    },
+                    {
+                        'type': 'integer',
+                    },
+                ],
+            },
+        ],
+    },
+}
+"""Expected jinja2 context generation from the AllTypeModel JSON."""
+
 
 # ------------------------------------------------------------------------------
 # PUBLIC CLASSES
@@ -189,3 +393,26 @@ class SampleModel(BaseModel):
 class SelfReferenceModel(BaseModel):
     name: str
     reference: SelfReferenceModel
+
+
+class EnumType(Enum):
+    one = 1,
+    two = 2
+
+
+class AllTypeModel(BaseModel):
+    basic: str | int | list[str] | dict[str, tuple[complex, Any]] | set[str] | bool | bytes | None
+    other: IPv4Address | UUID | type | Literal["literal"] | Path
+    reference: EnumType | SampleModel
+    fields: str | int = Field(
+        ...,
+        alias="alias",
+        validation_alias="validation_alias",
+        serialization_alias="serialization_alias",
+        deprecated=True,
+        frozen=True,
+        multiple_of=2,
+        max_digits=99,
+        decimal_places=97,
+        max_length=98,
+    )
