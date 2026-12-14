@@ -11,11 +11,11 @@
             `{{ field.type | replace("null", "None") }}`
             {%- if field.format %}(`{{field.format}}`){% endif %}
             {%- if field.const %}(`'{{field.const}}'`){% endif %}
-            {% if field.item_dict -%}
-                {% if field.item_dict is iterable -%}
-                    [{{- type_info(field.item_dict) -}}]
+            {% if field['items'] -%}
+                {% if field['items'] is iterable -%}
+                    [{{- type_info(field['items']) -}}]
                 {%- else -%}
-                    [{{ field.item_dict }}]
+                    [{{ field['items'] }}]
                 {%- endif%}
                 {% if field.minItems %} (Minimum length: {{field.minItems}}) {% endif%}
             {% endif%}

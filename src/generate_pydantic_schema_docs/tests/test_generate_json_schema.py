@@ -13,36 +13,20 @@ www.brightsparklabs.com
 
 
 from typing import Callable, Literal
-from datetime import datetime
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field
 import pytest
 
 from generate_pydantic_schema_docs.exceptions import SchemaGenerationError
 from generate_pydantic_schema_docs.generate_json_schema import (
     generate_json_schema,
 )
-
-
-# ------------------------------------------------------------------------------
-# SETUP
-# ------------------------------------------------------------------------------
-
-
-class SampleModel(BaseModel):
-    """Sample model description."""
-    model_config = ConfigDict(use_attribute_docstrings=True)
-    name: str = Field(..., examples=["name1", "name2"])
-    desc: str | None = None
-    """desc field docstring"""
-    array: list[datetime | list[int]] = Field(min_length=3,
-                                              description="list type field")
-
-
-class SelfReferenceModel(BaseModel):
-    name: str
-    reference: SelfReferenceModel
-
+from generate_pydantic_schema_docs.tests.conftest import (
+    SAMPLE_MODEL_JSON,
+    SampleModel,
+    SelfReferenceModel,
+    SELF_REFERENCE_MODEL_JSON,
+)
 
 # ------------------------------------------------------------------------------
 # TESTS
@@ -51,50 +35,7 @@ class SelfReferenceModel(BaseModel):
 
 def test_generate_json_schema():
     json = generate_json_schema([SampleModel])
-    assert json == {
-        'SampleModel': {
-            'description': 'Sample model description.',
-            'properties': {
-                'name': {
-                    'examples': ['name1', 'name2'],
-                    'title': 'Name',
-                    'type': 'string',
-                },
-                'desc': {
-                    'anyOf': [
-                        {'type': 'string'},
-                        {'type': 'null'}
-                    ],
-                    'default': None,
-                    'description': 'desc field docstring',
-                    'title': 'Desc',
-                },
-                'array': {
-                    'description': 'list type field',
-                    'items': {
-                        'anyOf': [
-                            {
-                                'format': 'date-time',
-                                'type': 'string'
-                            },
-                            {
-                                'items': {
-                                    'type': 'integer'
-                                },
-                                'type': 'array'
-                            }
-                        ]
-                    },
-                    'minItems': 3,
-                    'title': 'Array',
-                    'type': 'array',
-                }
-            },
-            'required': ['name', 'array'],
-            'title': 'SampleModel',
-            'type': 'object',
-        },
-    }
+    assert json == SAMPLE_MODEL_JSON
 
 
 def test_generate_json_schema_discriminator():
@@ -120,28 +61,7 @@ def test_generate_json_schema_discriminator():
 
 def test_generate_json_schema_self_reference():
     json = generate_json_schema([SelfReferenceModel])
-    assert json["SelfReferenceModel"] == {
-        '$defs': {
-            'SelfReferenceModel': {
-                'properties': {
-                    'name': {
-                        'title': 'Name',
-                        'type': 'string',
-                    },
-                    'reference': {
-                        '$ref': '#/$defs/SelfReferenceModel',
-                    },
-                },
-                'required': [
-                    'name',
-                    'reference',
-                ],
-                'title': 'SelfReferenceModel',
-                'type': 'object',
-            },
-        },
-        '$ref': '#/$defs/SelfReferenceModel',
-    }
+    assert json == SELF_REFERENCE_MODEL_JSON
 
 
 def test_generate_json_schema_empty():
