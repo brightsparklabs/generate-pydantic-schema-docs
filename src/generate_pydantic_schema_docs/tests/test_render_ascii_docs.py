@@ -102,11 +102,11 @@ def test_render_ascii_docs_all_types(tmp_path):
 
 == Fields
 
-`basic` (`string` | `integer` | `array`[`string`] | `object`[`array`[`string`][``] (Minimum length: `2`) (Maximum length: `2`)] | `array`[`string`] | `boolean` | `string`(`binary`) | `None`)::
+`basic` (`string` | `integer` | `array`[`string`] | `dict`[`array`[`string`][`Any`] (Minimum length: `2`) (Maximum length: `2`)] | `array`[`string`] | `boolean` | `string`(`binary`) | `None`)::
 
 `other` (`string`(`ipv4`) | `string`(`uuid`) | `string`(`'literal'`) | `string`(`path`))::
 
-`reference` (EnumType[`'one'`, `'two'`] | xref:samplemodel.adoc[`SampleModel`])::
+`reference` (`EnumType`[`'one'`, `'two'`] | xref:samplemodel.adoc[`SampleModel`])::
 
 `validation_alias` (`string` | `integer`)::
 
@@ -119,6 +119,41 @@ def test_render_ascii_docs_all_types(tmp_path):
 
 """
     )
+
+
+def test_render_ascii_docs_dict_any(tmp_path):
+    context = {
+    "DictAnyTest": {
+        "title": "DictAnyTest",
+        "description": "Ensure dict[str, Any] is rendered with Any typing.",
+        "fields": [
+            {
+                "name": "any_dict",
+                "required": True,
+                "description": "The any dict.",
+                "type": "object",
+                "additionalProperties": True
+            },
+        ],
+        "defs": {},
+    },
+}
+    docs = render_ascii_docs(context, tmp_path / "docs")
+    assert [path.name for path in docs] == ["dictanytest.adoc"]
+    content: str = ""
+    with open(docs[0], "r", encoding="utf-8") as file:
+        content = file.read()
+
+    assert content == """
+= DictAnyTest
+
+Ensure dict[str, Any] is rendered with Any typing.
+
+== Fields
+
+`any_dict` (`dict`[`Any`])::
+The any dict.
+"""
 
 
 def test_render_ascii_docs_empty(tmp_path):

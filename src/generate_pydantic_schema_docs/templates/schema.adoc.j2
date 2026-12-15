@@ -7,19 +7,19 @@
         {% if '$ref' in field -%}
             {% set ref = field['$ref'] | replace("#/$defs/", "") -%}
             {% if ref in defs and 'enum' in defs[ref] -%}
-                {{defs[ref]['title'] or 'enum'}}[{% for value in defs[ref]['enum'] %}`'{{value}}'`{{ ", " if not loop.last }}{% endfor %}]
+                `{{defs[ref]['title'] or 'enum'}}`[{% for value in defs[ref]['enum'] %}`'{{value}}'`{{ ", " if not loop.last }}{% endfor %}]
             {%- else -%}
                 xref:{{ ref | lower }}.adoc[`{{ ref }}`]
             {%- endif %}
         {%- else -%}
-            `{{ field.type | replace("null", "None") }}`
+            `{{ field.type | replace("null", "None") | replace("object", "dict") if field.type != undefined else 'Any' }}`
             {%- if 'format' in field %}(`{{field.format}}`){% endif %}
             {%- if 'const' in field %}(`'{{field.const}}'`){% endif %}
             {% set subtypes = (field['items'] if 'items' in field) or field.additionalProperties %}{% if subtypes -%}
                 {% if subtypes is iterable -%}
                     [{{- type_info(subtypes) -}}]
                 {%- else -%}
-                    [{{ subtypes }}]
+                    [`{{ subtypes | replace('True', 'Any') }}`]
                 {%- endif%}
             {% elif 'prefixItems' in field %}
                 {% if field.prefixItems is iterable -%}
@@ -44,9 +44,8 @@
 
 {% for field in fields %}
 `{{ field.name }}` ({{ type_info(field) }})
-{%- if not 'required' in field and field.required %}, Optional{% endif %}
-{% if 'default' in field %}, Default = `{{ field.default }}`{% endif %}::
-{% if field.description %}{{ field.description }}{%endif%}
+{%- if 'default' in field %}, Default = `{{ field.default }}`{% elif not field.required %}, Optional{% endif %}::
+{% if field.description %}{{ field.description | replace("\n\n", "\n+\n") }}{%endif%}
 {%- if 'constraints' in field and field.constraints is iterable %}
 
 +
