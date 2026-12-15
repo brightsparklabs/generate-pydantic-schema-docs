@@ -37,12 +37,13 @@ def generate_jinja2_context(json_schemas: dict[str, dict[str, Any]]) -> dict[str
 
     return contexts
 
-def _get_model(model_name: str, json_schema: dict[str, Any]):
+def _get_model(model_name: str, json_schema: dict[str, Any], defs: dict[str, dict[str, Any]] = {}):
     """Generates the jinja2 context for a model from JSON schema.
 
     Args:
         model_name: The pydantic model name.
         json_schema: The JSON schema representing a model.
+        defs: The root level defs field, defaults to {}.
 
     Returns:
         The jinja2 context for the provided model.
@@ -50,14 +51,14 @@ def _get_model(model_name: str, json_schema: dict[str, Any]):
     if not isinstance(json_schema, dict):
         raise ContextGenerationError(f"JSON schema must be a dict, received type: { type(json_schema).__name__}")
 
+    new_defs: dict[str, dict[str, Any]] = json_schema.get("$defs", defs)
     # Models which have a field matching their own type will store their
     # properties in a $defs field. The def value is then referenced by a key
     # in the $ref field. Use recursion to extract any top level refs.
     if 'title' not in json_schema and '$ref' in json_schema:
-        defs: dict[str, dict[str, Any]] = json_schema.get("$defs", {})
         ref_key: str = json_schema.get('$ref', "")
-        ref: dict[str, Any] = defs.get(ref_key.replace("#/$defs/", ""), {})
-        return _get_model(model_name, ref)
+        ref: dict[str, Any] = new_defs.get(ref_key.replace("#/$defs/", ""), {})
+        return _get_model(model_name, ref, new_defs)
 
 
     required = set(json_schema.get("required", []))
@@ -95,6 +96,7 @@ def _get_model(model_name: str, json_schema: dict[str, Any]):
         "title": json_schema.get("title", model_name),
         "description": json_schema.get("description", ""),
         "fields": fields,
+        "defs": new_defs
     }
 
 def get_prop_if_exists(key: str, properties: dict[str, Any]):

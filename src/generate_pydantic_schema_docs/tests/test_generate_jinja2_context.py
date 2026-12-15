@@ -23,7 +23,7 @@ from generate_pydantic_schema_docs.tests.conftest import (
     SAMPLE_MODEL_CONTEXT,
     SELF_REFERENCE_MODEL_JSON,
     SELF_REFERENCE_MODEL_CONTEXT,
-    ALL_TYPE_MODEL_JSON,
+    ALL_TYPE_MODEL_JSON, ALL_TYPE_MODEL_CONTEXT,
 )
 
 
@@ -44,9 +44,7 @@ def test_generate_jinja2_context_ref_extraction():
 
 def test_generate_jinja2_context_all_types():
     context = generate_jinja2_context(ALL_TYPE_MODEL_JSON)
-    # WIP.
-    #assert context == {}
-    assert True
+    assert context == ALL_TYPE_MODEL_CONTEXT
 
 
 def test_generate_jinja2_context_discriminator():
@@ -74,6 +72,7 @@ def test_generate_jinja2_context_discriminator():
                 ],
             },
         ],
+        'defs': {},
     }
 
 

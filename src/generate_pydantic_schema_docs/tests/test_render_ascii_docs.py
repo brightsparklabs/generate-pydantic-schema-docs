@@ -15,15 +15,11 @@ from os import mkdir, chmod
 import pytest
 
 from generate_pydantic_schema_docs.exceptions import RenderingError
-from generate_pydantic_schema_docs.generate_jinja2_context import \
-    generate_jinja2_context
-from generate_pydantic_schema_docs.generate_json_schema import \
-    generate_json_schema
 from generate_pydantic_schema_docs.render_ascii_docs import render_ascii_docs
 from generate_pydantic_schema_docs.tests.conftest import (
     SAMPLE_MODEL_CONTEXT,
     SELF_REFERENCE_MODEL_CONTEXT,
-    AllTypeModel,
+    ALL_TYPE_MODEL_CONTEXT
 )
 
 # ------------------------------------------------------------------------------
@@ -55,7 +51,7 @@ Sample model description.
 
 `desc` (`string` | `None`), Default = `None`::
 desc field docstring
-`array` (`array`[`string`(`date-time`) | `array`[`integer`]] (Minimum length: 3) )::
+`array` (`array`[`string`(`date-time`) | `array`[`integer`]] (Minimum length: 3))::
 list type field
 """
 
@@ -81,10 +77,27 @@ def test_render_ascii_docs_self_reference(tmp_path):
 
 
 def test_render_ascii_docs_all_types(tmp_path):
-    json = generate_json_schema([AllTypeModel])
-    context = generate_jinja2_context(json)
-    docs = render_ascii_docs(context, tmp_path / "docs")
+    docs = render_ascii_docs(ALL_TYPE_MODEL_CONTEXT, tmp_path / "docs")
     assert [path.name for path in docs] == ["alltypemodel.adoc"]
+    content: str = ""
+    with open(docs[0], "r", encoding="utf-8") as file:
+        content = file.read()
+
+    assert content == """
+= AllTypeModel
+
+
+== Fields
+
+`basic` (`string` | `integer` | `array`[`string`] | `object`[`array`[`string`][``] (Minimum length: 2) (Maximum length: 2)] | `array`[`string`] | `boolean` | `string`(`binary`) | `None`)::
+
+`other` (`string`(`ipv4`) | `string`(`uuid`) | `string`(`'literal'`) | `string`(`path`))::
+
+`reference` (EnumType[`'one'`, `'two'`] | xref:samplemodel.adoc[`SampleModel`])::
+
+`validation_alias` (`string` | `integer`)::
+
+"""
 
 
 def test_render_ascii_docs_empty(tmp_path):
@@ -96,5 +109,5 @@ def test_render_ascii_docs_read_only(tmp_path):
     path = tmp_path / "read-only"
     mkdir(path)
     chmod(path, 0o555)
-    with pytest.raises(RenderingError, match="^Failed to render AsciiDoc for SampleModel: \[Errno 13\] Permission denied:"):
+    with pytest.raises(RenderingError, match="^Failed to render AsciiDoc for SampleModel: \\[Errno 13\\] Permission denied:"):
         render_ascii_docs(SAMPLE_MODEL_CONTEXT, path)

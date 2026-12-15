@@ -1,24 +1,39 @@
 {% macro type_info(field) -%}
     {%- set union = field.anyOf or field.oneOf %}{% if union -%}
-        {% for type in union -%}
+        {%- for type in union -%}
             {{- type_info(type) -}}{{ " | " if not loop.last -}}
-        {%- endfor %}
+        {%- endfor -%}
     {%- else %}
         {% if '$ref' in field -%}
             {% set ref = field['$ref'] | replace("#/$defs/", "") -%}
-            xref:{{ ref | lower }}.adoc[`{{ ref }}`]
+            {% if ref in defs and 'enum' in defs[ref] -%}
+                {{defs[ref]['title'] or 'enum'}}[{% for value in defs[ref]['enum'] %}`'{{value}}'`{{ ", " if not loop.last }}{% endfor %}]
+            {%- else -%}
+                xref:{{ ref | lower }}.adoc[`{{ ref }}`]
+            {%- endif %}
         {%- else -%}
             `{{ field.type | replace("null", "None") }}`
             {%- if 'format' in field %}(`{{field.format}}`){% endif %}
             {%- if 'const' in field %}(`'{{field.const}}'`){% endif %}
-            {% if 'items' in field -%}
-                {% if field['items'] is iterable -%}
-                    [{{- type_info(field['items']) -}}]
+            {% set subtypes = (field['items'] if 'items' in field) or field.additionalProperties %}{% if subtypes -%}
+                {% if subtypes is iterable -%}
+                    [{{- type_info(subtypes) -}}]
                 {%- else -%}
-                    [{{ field['items'] }}]
+                    [{{ subtypes }}]
                 {%- endif%}
-                {% if 'minItems' in field %} (Minimum length: {{field.minItems}}) {% endif%}
+            {% elif 'prefixItems' in field %}
+                {% if field.prefixItems is iterable -%}
+                    {% for item in field.prefixItems %}[{{- type_info(item) -}}]{% endfor %}
+                {%- else -%}
+                    [{{ field.prefixItems }}]
+                {% endif%}
             {% endif%}
+            {% set min = field.minItems or field.minLength %}{% if min %} (Minimum length: {{min}}){% endif%}
+            {% set max = field.maxItems or field.maxLength %}{% if max %} (Maximum length: {{max}}){% endif%}
+            {%- if 'decimal_places' in field %} (Decimal places: `{{field.decimal_places}}`){% endif %}
+            {%- if 'deprecated' in field and field.deprecated %} (`Deprecated`){% endif %}
+            {%- if 'max_digits' in field %} (Max digits: `{{field.max_digits}}`){% endif %}
+            {%- if 'multiple_of' in field %} (Multiple of: `{{field.multiple_of}}`){% endif %}
         {% endif %}
     {% endif %}
 {%- endmacro %}
@@ -33,7 +48,7 @@
 
 {% for field in fields %}
 `{{ field.name }}` ({{ type_info(field) }})
-{%- if not 'required' in field %}, Optional{% endif %}
+{%- if not 'required' in field and field.required %}, Optional{% endif %}
 {% if 'default' in field %}, Default = `{{ field.default }}`{% endif %}::
 {% if field.description %}{{ field.description }}{%endif%}{% if 'constraints' in field %}
 

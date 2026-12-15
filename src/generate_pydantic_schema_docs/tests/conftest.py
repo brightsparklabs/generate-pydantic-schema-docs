@@ -101,8 +101,9 @@ ALL_TYPE_MODEL_JSON = {
     'AllTypeModel': {
         '$defs': {
             'EnumType': {
-                'enum': [[1],2],
+                'enum': ['one','two'],
                 'title': 'EnumType',
+                'type': 'string',
             },
             **SAMPLE_MODEL_JSON,
         },
@@ -234,9 +235,11 @@ SAMPLE_MODEL_CONTEXT = {
                 'minItems': 3
             },
         ],
+        'defs': {},
     },
 }
 """Expected jinja2 context generation from the SampleModel JSON."""
+
 
 SELF_REFERENCE_MODEL_CONTEXT = {
     'SelfReferenceModel': {
@@ -257,9 +260,29 @@ SELF_REFERENCE_MODEL_CONTEXT = {
                 '$ref': '#/$defs/SelfReferenceModel',
             },
         ],
-    }
+        'defs': {
+            'SelfReferenceModel': {
+                'properties': {
+                    'name': {
+                        'title': 'Name',
+                        'type': 'string',
+                    },
+                    'reference': {
+                        '$ref': '#/$defs/SelfReferenceModel',
+                    },
+                },
+                'required': [
+                    'name',
+                    'reference',
+                ],
+                'title': 'SelfReferenceModel',
+                'type': 'object',
+            },
+        },
+    },
 }
 """Expected jinja2 context generation from the SelfReferenceModel JSON."""
+
 
 ALL_TYPE_MODEL_CONTEXT = {
     'AllTypeModel': {
@@ -368,8 +391,24 @@ ALL_TYPE_MODEL_CONTEXT = {
                         'type': 'integer',
                     },
                 ],
+                'maxLength': 98,
+                'decimal_places': 97,
+                'deprecated': True,
+                'max_digits': 99,
+                'multiple_of': 2,
             },
         ],
+        'defs': {
+            'EnumType': {
+                'enum': [
+                    'one',
+                    'two',
+                ],
+                'title': 'EnumType',
+                'type': 'string',
+            },
+            **SAMPLE_MODEL_JSON,
+        },
     },
 }
 """Expected jinja2 context generation from the AllTypeModel JSON."""
@@ -396,8 +435,8 @@ class SelfReferenceModel(BaseModel):
 
 
 class EnumType(Enum):
-    one = 1,
-    two = 2
+    one = 'one'
+    two = 'two'
 
 
 class AllTypeModel(BaseModel):
