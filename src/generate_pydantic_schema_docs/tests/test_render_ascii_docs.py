@@ -5,6 +5,7 @@ ________________________________________________________________________________
 Created by brightSPARK Labs
 www.brightsparklabs.com
 """
+
 from os import mkdir, chmod
 
 # ------------------------------------------------------------------------------
@@ -19,7 +20,7 @@ from generate_pydantic_schema_docs.render_ascii_docs import render_ascii_docs
 from generate_pydantic_schema_docs.tests.conftest import (
     SAMPLE_MODEL_CONTEXT,
     SELF_REFERENCE_MODEL_CONTEXT,
-    ALL_TYPE_MODEL_CONTEXT
+    ALL_TYPE_MODEL_CONTEXT,
 )
 
 # ------------------------------------------------------------------------------
@@ -34,7 +35,9 @@ def test_render_ascii_docs(tmp_path):
     with open(docs[0], "r", encoding="utf-8") as file:
         content = file.read()
 
-    assert content == """
+    assert (
+        content
+        == """
 = SampleModel
 
 Sample model description.
@@ -58,6 +61,7 @@ list type field
 * Minimum length: `3`
 
 """
+    )
 
 
 def test_render_ascii_docs_self_reference(tmp_path):
@@ -67,7 +71,9 @@ def test_render_ascii_docs_self_reference(tmp_path):
     with open(docs[0], "r", encoding="utf-8") as file:
         content = file.read()
 
-    assert content == """
+    assert (
+        content
+        == """
 = SelfReferenceModel
 
 
@@ -78,17 +84,19 @@ def test_render_ascii_docs_self_reference(tmp_path):
 `reference` (xref:selfreferencemodel.adoc[`SelfReferenceModel`])::
 
 """
+    )
 
 
 def test_render_ascii_docs_all_types(tmp_path):
-    c = ALL_TYPE_MODEL_CONTEXT
     docs = render_ascii_docs(ALL_TYPE_MODEL_CONTEXT, tmp_path / "docs")
     assert [path.name for path in docs] == ["alltypemodel.adoc"]
     content: str = ""
     with open(docs[0], "r", encoding="utf-8") as file:
         content = file.read()
 
-    assert content == """
+    assert (
+        content
+        == """
 = AllTypeModel
 
 
@@ -110,6 +118,7 @@ def test_render_ascii_docs_all_types(tmp_path):
 * Must be a multiple of: `2`
 
 """
+    )
 
 
 def test_render_ascii_docs_empty(tmp_path):
@@ -121,5 +130,8 @@ def test_render_ascii_docs_read_only(tmp_path):
     path = tmp_path / "read-only"
     mkdir(path)
     chmod(path, 0o555)
-    with pytest.raises(RenderingError, match="^Failed to render AsciiDoc for SampleModel: \\[Errno 13\\] Permission denied:"):
+    with pytest.raises(
+        RenderingError,
+        match="^Failed to render AsciiDoc for SampleModel: \\[Errno 13\\] Permission denied:",
+    ):
         render_ascii_docs(SAMPLE_MODEL_CONTEXT, path)

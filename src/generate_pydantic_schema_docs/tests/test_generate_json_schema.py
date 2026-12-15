@@ -11,7 +11,6 @@ www.brightsparklabs.com
 # IMPORTS
 # ------------------------------------------------------------------------------
 
-
 from typing import Callable, Literal
 
 from pydantic import BaseModel, Field
@@ -41,23 +40,25 @@ def test_generate_json_schema():
 
 
 def test_generate_json_schema_discriminator():
-    model1 = type("Model1", (BaseModel,),
-                  {"__annotations__": {'disc': Literal["1"]}})
-    model2 = type("Model2", (BaseModel,),
-                  {"__annotations__": {'disc': Literal["2"]}})
-    discriminator_model = type("DiscModel", (BaseModel,), {
-        "__annotations__": {'discriminated': model1 | model2},
-        "discriminated": Field(..., discriminator="disc")
-    })
+    model1 = type("Model1", (BaseModel,), {"__annotations__": {"disc": Literal["1"]}})
+    model2 = type("Model2", (BaseModel,), {"__annotations__": {"disc": Literal["2"]}})
+    discriminator_model = type(
+        "DiscModel",
+        (BaseModel,),
+        {
+            "__annotations__": {"discriminated": model1 | model2},
+            "discriminated": Field(..., discriminator="disc"),
+        },
+    )
     assert issubclass(discriminator_model, BaseModel)
     json = generate_json_schema([discriminator_model])
-    assert json['DiscModel']['properties']['discriminated'] == {
-        'discriminator': {
-            'mapping': {'1': '#/$defs/Model1', '2': '#/$defs/Model2'},
-            'propertyName': 'disc',
+    assert json["DiscModel"]["properties"]["discriminated"] == {
+        "discriminator": {
+            "mapping": {"1": "#/$defs/Model1", "2": "#/$defs/Model2"},
+            "propertyName": "disc",
         },
-        'oneOf': [{'$ref': '#/$defs/Model1'}, {'$ref': '#/$defs/Model2'}],
-        'title': 'Discriminated',
+        "oneOf": [{"$ref": "#/$defs/Model1"}, {"$ref": "#/$defs/Model2"}],
+        "title": "Discriminated",
     }
 
 
@@ -78,10 +79,9 @@ def test_generate_json_schema_empty():
 
 
 def test_generate_json_schema_throw():
-    invalid_json_model: type = type("SampleModel", (BaseModel,), {
-        "__annotations__": {"invalid": Callable}
-    })
+    invalid_json_model: type = type(
+        "SampleModel", (BaseModel,), {"__annotations__": {"invalid": Callable}}
+    )
     assert issubclass(invalid_json_model, BaseModel)
-    with pytest.raises(SchemaGenerationError,
-                       match="^Could not generate JSON Schemas: "):
+    with pytest.raises(SchemaGenerationError, match="^Could not generate JSON Schemas: "):
         generate_json_schema([invalid_json_model])

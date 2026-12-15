@@ -42,21 +42,24 @@ def _import_package(module_path: Path) -> ModuleType:
     finally:
         sys.path.insert(0, str(module_path.parent.absolute()))
 
+
 def _filter_module(file_path: Path, module_path: Path):
     config: dict[str, Any] = {}
     try:
-        with open(module_path.parent / 'pyproject.toml', "rb") as config_file:
+        with open(module_path.parent / "pyproject.toml", "rb") as config_file:
             tools: dict[str, Any] = tomllib.load(config_file).get("tool", {})
             config = tools.get("generate-pydantic-schema-docs", {})
     except FileNotFoundError:
         pass
 
     inclusions: list[str] = config.get("inclusions", [])
-    exclusions: list[str] = config.get("exclusions", ['test'])
+    exclusions: list[str] = config.get("exclusions", ["test"])
 
-    if len(inclusions) > 0 and not any(substring.lower() in str(file_path).lower() for substring in inclusions):
+    if len(inclusions) > 0 and not any(
+        substring.lower() in str(file_path).lower() for substring in inclusions
+    ):
         return False
-    
+
     if any(substring.lower() in str(file_path).lower() for substring in exclusions):
         return False
 

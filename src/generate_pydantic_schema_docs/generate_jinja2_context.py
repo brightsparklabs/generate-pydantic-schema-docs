@@ -33,9 +33,10 @@ def generate_jinja2_context(json_schemas: dict[str, dict[str, Any]]) -> dict[str
     contexts: dict[str, Any] = {}
 
     for model_name, json_schema in json_schemas.items():
-         contexts[model_name] = _get_model(model_name, json_schema)
+        contexts[model_name] = _get_model(model_name, json_schema)
 
     return contexts
+
 
 def _get_model(model_name: str, json_schema: dict[str, Any], defs: dict[str, dict[str, Any]] = {}):
     """Generates the jinja2 context for a model from JSON schema.
@@ -49,17 +50,18 @@ def _get_model(model_name: str, json_schema: dict[str, Any], defs: dict[str, dic
         The jinja2 context for the provided model.
     """
     if not isinstance(json_schema, dict):
-        raise ContextGenerationError(f"JSON schema must be a dict, received type: { type(json_schema).__name__}")
+        raise ContextGenerationError(
+            f"JSON schema must be a dict, received type: {type(json_schema).__name__}"
+        )
 
     new_defs: dict[str, dict[str, Any]] = json_schema.get("$defs", defs)
     # Models which have a field matching their own type will store their
     # properties in a $defs field. The def value is then referenced by a key
     # in the $ref field. Use recursion to extract any top level refs.
-    if 'title' not in json_schema and '$ref' in json_schema:
-        ref_key: str = json_schema.get('$ref', "")
+    if "title" not in json_schema and "$ref" in json_schema:
+        ref_key: str = json_schema.get("$ref", "")
         ref: dict[str, Any] = new_defs.get(ref_key.replace("#/$defs/", ""), {})
         return _get_model(model_name, ref, new_defs)
-
 
     required = set(json_schema.get("required", []))
     fields: list[dict[str, Any]] = []
@@ -69,19 +71,27 @@ def _get_model(model_name: str, json_schema: dict[str, Any], defs: dict[str, dic
                 "name": field_name,
                 "required": field_name in required,
                 "description": prop.get("description"),
-                "type": prop.get("type"), # Built-in python type (e.g. str).
-                **get_prop_if_exists("format", prop), # Imported type (e.g. datetime).
-                **get_prop_if_exists("const", prop), # String literal value(s).
-                **get_prop_if_exists("$ref", prop), # Reference to another pydantic model (e.g. #/$def/MyModel). Replaces type, format, etc.
-                **get_prop_if_exists("anyOf", prop), # List of union types (e.g. str | None).
-                **get_prop_if_exists("oneOf", prop), # List of union types with discriminators.
-                **get_prop_if_exists("items", prop), # Subtypes of collections (e.g. the str part of list[str]).
-                **get_prop_if_exists("prefixItems", prop), # Subtypes of tuples with unique types (e.g. tuple[str, int]).
-                **get_prop_if_exists("additionalProperties", prop), # Subtypes of dicts (e.g. the int part of dict[str, int]).
+                # Built-in python type.
+                "type": prop.get("type"),
+                # Type formatting, such as `datetime`.
+                **get_prop_if_exists("format", prop),
+                # Literal type values.
+                **get_prop_if_exists("const", prop),
+                # Reference to models or enums, stored in `$defs` field (e.g.'#/$defs/MyModel).
+                **get_prop_if_exists("$ref", prop),
+                # List of union type values, `oneOf` is used when discriminators are present.
+                **get_prop_if_exists("anyOf", prop),
+                **get_prop_if_exists("oneOf", prop),
+                # Array element types.
+                # `items` for lists, `prefixItems` for tuples, `additionalProperties` for dicts
+                **get_prop_if_exists("items", prop),
+                **get_prop_if_exists("prefixItems", prop),
+                **get_prop_if_exists("additionalProperties", prop),
                 **get_prop_if_exists("examples", prop),
-                **get_prop_if_exists("default", prop), # Default field value.
+                **get_prop_if_exists("default", prop),
                 **get_prop_if_exists("deprecated", prop),
-                **get_constraints(prop)
+                # Various field level constraints.
+                **get_constraints(prop),
             }
         )
 
@@ -89,8 +99,9 @@ def _get_model(model_name: str, json_schema: dict[str, Any], defs: dict[str, dic
         "title": json_schema.get("title", model_name),
         "description": json_schema.get("description", ""),
         "fields": fields,
-        "defs": new_defs
+        "defs": new_defs,
     }
+
 
 def get_prop_if_exists(key: str, properties: dict[str, Any]):
     """Gets the property value from a dict, only if the property key exists.
@@ -104,6 +115,7 @@ def get_prop_if_exists(key: str, properties: dict[str, Any]):
     """
     return {key: properties.get(key)} if key in properties else {}
 
+
 def get_constraints(properties: dict[str, Any]):
     """Gets the contraints properties for a field.
 
@@ -113,14 +125,21 @@ def get_constraints(properties: dict[str, Any]):
     Returns:
         A dict of constraints under the 'constraints' key, or {} if no constraints are found.
     """
-    min_length = properties.get('minItems') or properties.get('minLength')
-    max_length = properties.get('maxItems') or properties.get('maxLength')
+    min_length = properties.get("minItems") or properties.get("minLength")
+    max_length = properties.get("maxItems") or properties.get("maxLength")
     constraints = {
-        **({'Minimum length': min_length} if min_length else {}),
-        **({'Maximum length': max_length} if max_length else {}),
-        **({'Maximum decimal places': properties.get('decimal_places')} if 'decimal_places' in properties else {}),
-        **({'Maximum digits': properties.get('max_digits')} if 'max_digits' in properties else {}),
-        **({'Must be a multiple of': properties.get('multiple_of')} if 'multiple_of' in properties else {}),
+        **({"Minimum length": min_length} if min_length else {}),
+        **({"Maximum length": max_length} if max_length else {}),
+        **(
+            {"Maximum decimal places": properties.get("decimal_places")}
+            if "decimal_places" in properties
+            else {}
+        ),
+        **({"Maximum digits": properties.get("max_digits")} if "max_digits" in properties else {}),
+        **(
+            {"Must be a multiple of": properties.get("multiple_of")}
+            if "multiple_of" in properties
+            else {}
+        ),
     }
-    return {'constraints': constraints} if constraints != {} else {}
-
+    return {"constraints": constraints} if constraints != {} else {}
