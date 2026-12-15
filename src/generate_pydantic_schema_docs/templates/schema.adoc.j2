@@ -28,12 +28,8 @@
                     [{{ field.prefixItems }}]
                 {% endif%}
             {% endif%}
-            {% set min = field.minItems or field.minLength %}{% if min %} (Minimum length: {{min}}){% endif%}
-            {% set max = field.maxItems or field.maxLength %}{% if max %} (Maximum length: {{max}}){% endif%}
-            {%- if 'decimal_places' in field %} (Decimal places: `{{field.decimal_places}}`){% endif %}
-            {%- if 'deprecated' in field and field.deprecated %} (`Deprecated`){% endif %}
-            {%- if 'max_digits' in field %} (Max digits: `{{field.max_digits}}`){% endif %}
-            {%- if 'multiple_of' in field %} (Multiple of: `{{field.multiple_of}}`){% endif %}
+            {%- if 'minItems' in field %} (Minimum length: `{{ field.minItems }}`){% endif %}
+            {%- if 'maxItems' in field %} (Maximum length: `{{ field.maxItems }}`){% endif %}
         {% endif %}
     {% endif %}
 {%- endmacro %}
@@ -50,10 +46,16 @@
 `{{ field.name }}` ({{ type_info(field) }})
 {%- if not 'required' in field and field.required %}, Optional{% endif %}
 {% if 'default' in field %}, Default = `{{ field.default }}`{% endif %}::
-{% if field.description %}{{ field.description }}{%endif%}{% if 'constraints' in field %}
+{% if field.description %}{{ field.description }}{%endif%}
+{%- if 'constraints' in field and field.constraints is iterable %}
 
 +
-Constraints: {{ field.constraints }} {% endif %}{% if 'examples' in field %}
+.Constraints
+{% for constraint, value in field.constraints.items() -%}
+    * {{constraint}}: `{{value}}`
+{%endfor%}
+{% endif %}
+{% if 'examples' in field %}
 
 +
 .Examples

@@ -232,7 +232,9 @@ SAMPLE_MODEL_CONTEXT = {
                         },
                     ],
                 },
-                'minItems': 3
+                'constraints': {
+                    'Minimum length': 3,
+                }
             },
         ],
         'defs': {},
@@ -391,11 +393,13 @@ ALL_TYPE_MODEL_CONTEXT = {
                         'type': 'integer',
                     },
                 ],
-                'maxLength': 98,
-                'decimal_places': 97,
                 'deprecated': True,
-                'max_digits': 99,
-                'multiple_of': 2,
+                'constraints': {
+                    'Maximum length': 98,
+                    'Maximum decimal places': 97,
+                    'Maximum digits': 99,
+                    'Must be a multiple of': 2,
+                }
             },
         ],
         'defs': {

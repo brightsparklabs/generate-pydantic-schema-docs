@@ -78,17 +78,10 @@ def _get_model(model_name: str, json_schema: dict[str, Any], defs: dict[str, dic
                 **get_prop_if_exists("items", prop), # Subtypes of collections (e.g. the str part of list[str]).
                 **get_prop_if_exists("prefixItems", prop), # Subtypes of tuples with unique types (e.g. tuple[str, int]).
                 **get_prop_if_exists("additionalProperties", prop), # Subtypes of dicts (e.g. the int part of dict[str, int]).
-                **get_prop_if_exists("minItems", prop),
-                **get_prop_if_exists("maxItems", prop),
-                **get_prop_if_exists("minLength", prop),
-                **get_prop_if_exists("maxLength", prop),
-                **get_prop_if_exists("decimal_places", prop),
-                **get_prop_if_exists("deprecated", prop),
-                **get_prop_if_exists("max_digits", prop),
-                **get_prop_if_exists("multiple_of", prop),
-                **get_prop_if_exists("constraints", prop),
                 **get_prop_if_exists("examples", prop),
                 **get_prop_if_exists("default", prop), # Default field value.
+                **get_prop_if_exists("deprecated", prop),
+                **get_constraints(prop)
             }
         )
 
@@ -110,4 +103,24 @@ def get_prop_if_exists(key: str, properties: dict[str, Any]):
         The property key value pairing, or {} if property isn't present.
     """
     return {key: properties.get(key)} if key in properties else {}
+
+def get_constraints(properties: dict[str, Any]):
+    """Gets the contraints properties for a field.
+
+    Args:
+        properties: The dict of properties for a field to retrieve constraints from.
+
+    Returns:
+        A dict of constraints under the 'constraints' key, or {} if no constraints are found.
+    """
+    min_length = properties.get('minItems') or properties.get('minLength')
+    max_length = properties.get('maxItems') or properties.get('maxLength')
+    constraints = {
+        **({'Minimum length': min_length} if min_length else {}),
+        **({'Maximum length': max_length} if max_length else {}),
+        **({'Maximum decimal places': properties.get('decimal_places')} if 'decimal_places' in properties else {}),
+        **({'Maximum digits': properties.get('max_digits')} if 'max_digits' in properties else {}),
+        **({'Must be a multiple of': properties.get('multiple_of')} if 'multiple_of' in properties else {}),
+    }
+    return {'constraints': constraints} if constraints != {} else {}
 

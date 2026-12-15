@@ -51,8 +51,12 @@ Sample model description.
 
 `desc` (`string` | `None`), Default = `None`::
 desc field docstring
-`array` (`array`[`string`(`date-time`) | `array`[`integer`]] (Minimum length: 3))::
+`array` (`array`[`string`(`date-time`) | `array`[`integer`]])::
 list type field
++
+.Constraints
+* Minimum length: `3`
+
 """
 
 
@@ -77,6 +81,7 @@ def test_render_ascii_docs_self_reference(tmp_path):
 
 
 def test_render_ascii_docs_all_types(tmp_path):
+    c = ALL_TYPE_MODEL_CONTEXT
     docs = render_ascii_docs(ALL_TYPE_MODEL_CONTEXT, tmp_path / "docs")
     assert [path.name for path in docs] == ["alltypemodel.adoc"]
     content: str = ""
@@ -89,13 +94,20 @@ def test_render_ascii_docs_all_types(tmp_path):
 
 == Fields
 
-`basic` (`string` | `integer` | `array`[`string`] | `object`[`array`[`string`][``] (Minimum length: 2) (Maximum length: 2)] | `array`[`string`] | `boolean` | `string`(`binary`) | `None`)::
+`basic` (`string` | `integer` | `array`[`string`] | `object`[`array`[`string`][``] (Minimum length: `2`) (Maximum length: `2`)] | `array`[`string`] | `boolean` | `string`(`binary`) | `None`)::
 
 `other` (`string`(`ipv4`) | `string`(`uuid`) | `string`(`'literal'`) | `string`(`path`))::
 
 `reference` (EnumType[`'one'`, `'two'`] | xref:samplemodel.adoc[`SampleModel`])::
 
 `validation_alias` (`string` | `integer`)::
+
++
+.Constraints
+* Maximum length: `98`
+* Maximum decimal places: `97`
+* Maximum digits: `99`
+* Must be a multiple of: `2`
 
 """
 
