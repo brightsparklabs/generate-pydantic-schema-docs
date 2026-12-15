@@ -45,3 +45,7 @@ format: venv ## Format all code
 .PHONY: precommit
 precommit: venv ## Check pre-commit hooks (run as `make -s precommit`).
 	$(VENV_NAME)/bin/prek run -c prek.toml
+
+.PHONY: test
+test: venv
+	uv run pytest -v
