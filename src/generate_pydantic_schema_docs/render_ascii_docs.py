@@ -28,6 +28,9 @@ def render_ascii_docs(jinja2_context: dict[str, dict[str, Any]], output: Path) -
     Args:
         jinja2_context: The jinja2 context.
         output: Destination path to write AsciiDoc files to.
+
+    Returns:
+        The paths of each generated file.
     """
 
     template_dir = Path(__file__).parent / "templates"

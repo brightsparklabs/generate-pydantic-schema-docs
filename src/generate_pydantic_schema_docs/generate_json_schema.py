@@ -31,6 +31,9 @@ def generate_json_schema(
     Args:
         models: The pydantic models.
         mode: The mode to generate the schemas. Defaults to `validation`.
+
+    Returns:
+        The pydantic model json representations, keyed by the model names.
     """
 
     if models is None or models == []:

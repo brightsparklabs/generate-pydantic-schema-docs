@@ -44,6 +44,15 @@ def _import_package(module_path: Path) -> ModuleType:
 
 
 def _filter_module(file_path: Path, module_path: Path):
+    """Compares the given python module path with configured filters.
+
+    Args:
+        file_path (Path): File path of the python module to filter.
+        module_path (Path): Path of the root project containing the pyproject config file.
+
+    Returns:
+        True if the module passes filtering. False if the module should be filtered out.
+    """
     config: dict[str, Any] = {}
     try:
         with open(module_path.parent / "pyproject.toml", "rb") as config_file:
